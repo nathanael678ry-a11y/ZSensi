@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>zsensi pro</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#d4af37">
+
+<!-- iPhone -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="zsensi pro">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b0b0b;
+  color: #fff;
+}
+
+header {
+  background: linear-gradient(90deg, #d4af37, #c0c0c0);
+  color: #000;
+  text-align: center;
+  padding: 16px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+/* MENU */
+.menu {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 15px;
+}
+
+.menu button {
+  background: #1a1a1a;
+  color: #d4af37;
+  border: 2px solid #c0c0c0;
+  padding: 15px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+/* ABAS */
+.aba {
+  display: none;
+  padding: 15px;
+}
+
+.card {
+  background: #1a1a1a;
+  border-radius: 14px;
+  padding: 15px;
+  border: 1px solid #c0c0c0;
+  margin-bottom: 15px;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  border-radius: 10px;
+  border: none;
+  font-size: 14px;
+}
+
+h3 {
+  color: #d4af37;
+}
+</style>
+</head>
+
+<body>
+
+<header>zsensi pro</header>
+
+<div class="menu">
+  <button onclick="abrirAba('dpi')">📱 DPI</button>
+  <button onclick="abrirAba('ciclos')">🍎🔄 Ciclos</button>
+  <button onclick="abrirAba('aleatoria')">🎲 Aleatória</button>
+  <button onclick="abrirAba('famosos')">⭐ Famosos</button>
+</div>
+
+<!-- DPI -->
+<div id="dpi" class="aba">
+  <div class="card">
+    <h3>DPI Android</h3>
+    <input id="dpiValor" type="number" placeholder="Ex: 411">
+    <button onclick="gerarIA()">Gerar Sensibilidade IA</button>
+    <p id="resIA"></p>
+  </div>
+</div>
+
+<!-- CICLOS -->
+<div id="ciclos" class="aba">
+  <div class="card">
+    <h3>Ciclos iPhone</h3>
+    <p>
+      Geral: 90<br>
+      Red Dot: 88<br>
+      2x: 75<br>
+      4x: 65<br>
+      AWM: 55
+    </p>
+  </div>
+</div>
+
+<!-- ALEATÓRIA -->
+<div id="aleatoria" class="aba">
+  <div class="card">
+    <h3>Sensibilidade Aleatória</h3>
+    <button onclick="gerarAleatoria()">Gerar</button>
+    <p id="resAleatoria"></p>
+  </div>
+</div>
+
+<!-- FAMOSOS -->
+<div id="famosos" class="aba">
+  <div class="card">
+    <h3>Sensibilidade de Famosos</h3>
+    <select onchange="buscarFamoso(this.value)">
+      <option value="">Selecione</option>
+      <option value="nobru">Nobru</option>
+      <option value="bak">Bak</option>
+      <option value="coringa">Coringa</option>
+    </select>
+    <p id="resFamosos"></p>
+  </div>
+</div>
+
+<script>
+function abrirAba(id) {
+  document.querySelectorAll('.aba').forEach(a => a.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+}
+abrirAba('dpi');
+
+// IA DPI
+function gerarIA() {
+  let dpi = Number(document.getElementById("dpiValor").value) || 400;
+  let base = 90 + (dpi - 400) * 0.03;
+
+  let r = {
+    geral: Math.min(100, Math.max(50, Math.round(base))),
+    red: Math.round(base - 5),
+    x2: Math.round(base - 15),
+    x4: Math.round(base - 25),
+    awm: Math.round(base - 35)
+  };
+
+  document.getElementById("resIA").innerHTML =
+    `Geral: ${r.geral}<br>Red Dot: ${r.red}<br>2x: ${r.x2}<br>4x: ${r.x4}<br>AWM: ${r.awm}`;
+}
+
+// Aleatória
+function gerarAleatoria() {
+  document.getElementById("resAleatoria").innerHTML =
+    `Geral: ${rand()}<br>Red Dot: ${rand()}<br>2x: ${rand()}<br>4x: ${rand()}<br>AWM: ${rand()}`;
+}
+function rand() {
+  return Math.floor(Math.random() * 101);
+}
+
+// Famosos
+const famosos = {
+  nobru: { geral: 90, red: 85, x2: 75, x4: 65, awm: 55 },
+  bak: { geral: 88, red: 82, x2: 73, x4: 63, awm: 54 },
+  coringa: { geral: 92, red: 87, x2: 78, x4: 68, awm: 58 }
+};
+
+function buscarFamoso(nome) {
+  let f = famosos[nome];
+  if (!f) return;
+  document.getElementById("resFamosos").innerHTML =
+    `Geral: ${f.geral}<br>Red Dot: ${f.red}<br>2x: ${f.x2}<br>4x: ${f.x4}<br>AWM: ${f.awm}`;
+}
+
+// Service Worker
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+
+</body>
+</html>
